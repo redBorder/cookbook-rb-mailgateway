@@ -27,8 +27,13 @@ default['redborder']['zookeeper']['port'] = 2181
 # memory
 default['redborder']['memory_services'] = {}
 default['redborder']['memory_services']['chef-server'] = { 'count': 10, 'memory': 0 }
+default['redborder']['memory_services']['redborder-monitor'] = { 'count': 5, 'memory': 0, 'max_limit': 500000 }
 
 default['redborder']['services'] = {}
 default['redborder']['services']['chef-client'] = true
+default['redborder']['services']['firewall'] = true
+default['redborder']['services']['redborder-monitor'] = true
 
 default['redborder']['systemdservices']['chef-client'] = ['chef-client']
+default['redborder']['systemdservices']['firewall'] = ['firewalld']
+default['redborder']['systemdservices']['redborder-monitor'] = ['redborder-monitor']
