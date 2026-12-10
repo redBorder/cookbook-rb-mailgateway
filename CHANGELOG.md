@@ -1,6 +1,11 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.1.0
+
+  - manegron
+    - [d482a93] Enable firewall, redborder-monitor and cgroups by default
+
 ## 1.0.0
 
   - manegron
