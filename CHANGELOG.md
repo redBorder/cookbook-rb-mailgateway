@@ -1,6 +1,14 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.2.0
+
+  - Miguel Negrón
+    - [f96b587] Merge pull request #6 from redBorder/improvement/#27550_add_redborder_logo_to_motd
+  - manegron
+    - [f96b587] Merge pull request #6 from redBorder/improvement/#27550_add_redborder_logo_to_motd
+    - [f0a28ed] Add redborder logo and docs link to motd
+
 ## 1.1.0
 
   - manegron
