@@ -1,31 +1,23 @@
+<%-
+  uuid = File.exist?("/etc/rb-uuid") ? File.read("/etc/rb-uuid").strip : ""
+  cloud = File.exist?("/etc/firstboot.flag")
+  welcome = "Welcome to redborder-ng Mailgateway#{cloud ? " to Cloud" : ""} [#{node["hostname"]}] (#{node['platform']} - #{node['platform_version']}):"
+-%>
 
-<% if File.exist?"/etc/firstboot.flag" %>
-  Welcome to redborder-ng Mailgateway to Cloud (<%= node["hostname"] %>):
-  Kernel: <%= node['os_version'].gsub("el9", "") %>
+<%= RbCommon::Motd.with_logo(RbCommon::Motd.header(welcome, node)) %>
 
-  UUID:         <%= `cat /etc/rb-uuid`.chomp %>
-  Version:      <%= `rpm -qa | grep redborder-mailgateway- | sed 's/redborder-mailgateway-//' | sed 's/\.x86_64//' | sed 's/\.el[0-9]\+.rb.noarch//'`.chomp %>
-  CPUs:         <%= node["cpu"]["total"] unless node["cpu"].nil? %>
-  Memory:       <%= "%.2f GB" % [ node["memory"]["total"].to_f/(1000*1000) ] unless node["memory"].nil? %>
-  IP address:   <%= node['ipaddress'] %>
-  MAC:          <%= node['macaddress'].nil? ? "" : node['macaddress'] %>
-<% else %>
-  Welcome to redborder-ng Mailgateway [<%= node["hostname"] %>] (<%= node['platform'] %> - <%= node['platform_version'] %>):
-  Kernel: <%= node['os_version'] %>
-
-  <% if !node["redborder"].nil? and !node["redborder"]["rpms"].nil? %>
-  <% node["redborder"]["rpms"].each do |k, v| %>
-      * <%= "redborder-%-12s" % [ k ] %> => <%= v %>
-  <% end %>
-  <% end %>
-
-  Manager IP:   <%= @manager.chomp %>
-  Domain:       <%= @manager_info %>
-  Mode:         <%= @registration_mode %>
-  CPUs:         <%= node["cpu"]["total"] unless node["cpu"].nil? %>
-  Memory:       <%= "%.2f GB" % [ node["memory"]["total"].to_f/(1000*1000) ] unless node["memory"].nil? %>
-  Host:         <%= node['ipaddress'] %> (<%= node['macaddress'].nil? ? "" : node['macaddress'] %>)
-  Installed on: <%= node["redborder"]["install_date"] if node["redborder"] %>
-  Last check:   <%= Time.at(node[:ohai_time]).strftime('%a %b %e %H:%M:%S %Z %Y') %>
-  UUID:         <%= `cat /etc/rb-uuid`.chomp %>
+<% unless cloud %>
+  Manager IP:      <%= @manager.chomp %>
+  Domain:          <%= @manager_info %>
+  Mode:            <%= @registration_mode %>
+<% end %>
+  CPUs:            <%= node["cpu"]["total"] unless node["cpu"].nil? %>
+  Memory:          <%= "%.2f GB" % [ node["memory"]["total"].to_f/(1000*1000) ] unless node["memory"].nil? %>
+  Host:            <%= node['ipaddress'] %> (<%= node['macaddress'].nil? ? "" : node['macaddress'] %>)
+<% unless cloud %>
+  Installed on:    <%= node["redborder"]["install_date"] if node["redborder"] %>
+  Last check:      <%= Time.at(node[:ohai_time]).strftime('%a %b %d %H:%M:%S %Z %Y') %>
+<% end %>
+<% unless uuid.empty? %>
+  UUID:            <%= uuid %>
 <% end %>
