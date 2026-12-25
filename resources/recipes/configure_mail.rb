@@ -23,17 +23,19 @@ filter_script = '/usr/lib/redborder/bin/rb_mail_filter.sh'
 config_file = '/etc/redborder/mailgateway.yml'
 
 # rb-reputation only runs in the managers with the malware module
-reputation_enabled = begin
-  search(:node, 'is_manager:true').any? { |m| m.dig('redborder', 'services', 'rb-reputation') }
-rescue StandardError
-  false
-end
+reputation_enabled =
+  begin
+    search(:node, 'is_manager:true').any? { |m| m.dig('redborder', 'services', 'rb-reputation') }
+  rescue StandardError
+    false
+  end
 
-s3_secrets = begin
-  data_bag_item('rBglobal', 'malware-bucket').to_hash
-rescue StandardError
-  {}
-end
+s3_secrets =
+  begin
+    data_bag_item('rBglobal', 'malware-bucket').to_hash
+  rescue StandardError
+    {}
+  end
 
 group filter_user do
   system true
@@ -156,7 +158,7 @@ redis_memory_kb = 262_144 if redis_memory_kb <= 0
 
 { 'postfix' => "[Service]\nRestart=on-failure\nRestartSec=5\n",
   'redis' => "[Service]\nRestart=on-failure\nRestartSec=5\nExecStart=\n" \
-             "ExecStart=/usr/bin/redis-server /etc/redis/redis.conf --daemonize no --supervised systemd " \
+             'ExecStart=/usr/bin/redis-server /etc/redis/redis.conf --daemonize no --supervised systemd ' \
              "--maxmemory #{redis_memory_kb}kb --maxmemory-policy allkeys-lru\n" }.each do |svc, content|
   directory "/etc/systemd/system/#{svc}.service.d"
 
@@ -230,11 +232,12 @@ end
 
 # Satellite: the webui manages the quarantine through redborder-hub. The token
 # of the hub cluster is only used to enrol the key of the satellite.
-hub_registration = begin
-  data_bag_item('rBglobal', 'hub').to_hash
-rescue StandardError
-  {}
-end
+hub_registration =
+  begin
+    data_bag_item('rBglobal', 'hub').to_hash
+  rescue StandardError
+    {}
+  end
 
 rbsat_config 'Configure redborder-satellite' do
   auth_token hub_registration['registration_token'].to_s

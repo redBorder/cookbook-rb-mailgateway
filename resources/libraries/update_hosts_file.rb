@@ -3,9 +3,9 @@ module RbMailgateway
     require 'resolv'
     require 'yaml'
 
-    IPV4_REGEX = /\A(\d{1,3}\.){3}\d{1,3}\z/
-    IPV6_REGEX = /\A(?:[A-Fa-f0-9]{1,4}:){7}[A-Fa-f0-9]{1,4}\z/
-    DNS_REGEX = /\A[a-zA-Z0-9-]+\.[a-zA-Z0-9\-.]+\z/
+    IPV4_REGEX = /\A(\d{1,3}\.){3}\d{1,3}\z/.freeze
+    IPV6_REGEX = /\A(?:[A-Fa-f0-9]{1,4}:){7}[A-Fa-f0-9]{1,4}\z/.freeze
+    DNS_REGEX = /\A[a-zA-Z0-9-]+\.[a-zA-Z0-9\-.]+\z/.freeze
 
     # Names of the manager services the gateway uses, served by nginx in every
     # manager: chef (erchef), s3 (attachments), http2k (events), redborder-hub
