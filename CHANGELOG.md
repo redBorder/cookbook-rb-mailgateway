@@ -1,6 +1,15 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.3.0
+
+  - Miguel Negrón
+    - [c32accf] Merge pull request #7 from redBorder/feature/mail_filter
+  - manegron
+    - [c32accf] Merge pull request #7 from redBorder/feature/mail_filter
+    - [a67a123] Fix the cookstyle offenses
+    - [fc19760] Configure the mail filter, postfix, redis and the satellite in the mail gateways
+
 ## 1.2.0
 
   - Miguel Negrón
