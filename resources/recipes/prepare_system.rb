@@ -47,17 +47,21 @@ sysmem_total = (node['memory']['total'].to_i * 0.90).to_i
 # node attributes related with memory are changed inside the function to have simplicity using recursivity
 memory_services(sysmem_total)
 
-# hosts_entries = update_hosts_file()
+# /etc/hosts: the manager nodes and the manager services the gateway uses
+# (erchef, s3, http2k, redborder-hub, rb-reputation)
+hosts_entries = update_hosts_file
 
-# template '/etc/hosts' do
-#   source 'hosts.erb'
-#   cookbook 'rb-mailgateway'
-#   owner 'root'
-#   group 'root'
-#   mode '644'
-#   retries 2
-#   variables(hosts_entries: hosts_entries)
-# end
+template '/etc/hosts' do
+  source 'hosts.erb'
+  cookbook 'rb-mailgateway'
+  owner 'root'
+  group 'root'
+  mode '0644'
+  retries 2
+  variables(hosts_entries: hosts_entries)
+  # Without the manager the file would lose the erchef name and chef could not run again
+  only_if { hosts_entries.keys.size > 2 }
+end
 
 # Build service list for rbcli
 services = node['redborder']['services'] || []
