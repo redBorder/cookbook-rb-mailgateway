@@ -1,75 +1,83 @@
 module RbMailgateway
   module Helpers
     require 'resolv'
+    require 'yaml'
 
-    def read_hosts_file
-      hosts_hash = Hash.new { |hash, key| hash[key] = [] }
-      File.readlines('/etc/hosts').each do |line|
-        next if line.strip.empty? || line.start_with?('#')
-        values = line.split(/\s+/)
-        ip = values.shift
-        services = values
-        hosts_hash[ip].concat(services).uniq!
-      end
-      hosts_hash
-    end
+    IPV4_REGEX = /\A(\d{1,3}\.){3}\d{1,3}\z/.freeze
+    IPV6_REGEX = /\A(?:[A-Fa-f0-9]{1,4}:){7}[A-Fa-f0-9]{1,4}\z/.freeze
+    DNS_REGEX = /\A[a-zA-Z0-9-]+\.[a-zA-Z0-9\-.]+\z/.freeze
 
-    def update_hosts_file
-      unless node.dig('redborder', 'resolve_host')
-        domain_name = node.dig('redborder', 'manager_registration_ip')
-        return if domain_name.nil?
-        resolved_ip = manager_to_ip(domain_name)
-        return if resolved_ip.nil?
-        node.normal['redborder']['resolve_host'] = resolved_ip
-      end
-      manager_registration_ip = node.dig('redborder', 'resolve_host')
-      # Up until here, we resolved and stored the ip for /etc/hosts only if necessary
-
-      running_services = node['redborder']['systemdservices'].values.flatten if node['redborder']['systemdservices']
-      databags = Chef::DataBag.load('rBglobal').keys.grep(/^ipvirtual-external-/).map { |bag| bag.sub('ipvirtual-external-', '') }
-      hosts_hash = read_hosts_file
-
-      # Hash where services (from databag) are grouped by ip
-      grouped_virtual_ips = Hash.new { |hash, key| hash[key] = [] }
-      databags.each { |bag_serv| grouped_virtual_ips[manager_registration_ip] << "#{bag_serv}" }
-      running_services.each { |serv| grouped_virtual_ips['127.0.0.1'] << serv }
-
-      # Group services
-      grouped_virtual_ips.each do |new_ip, new_services|
-        new_services.each do |new_service|
-          # Avoids having duplicate services in the list
-          service_key = new_service.split('.').first
-          hosts_hash.each do |_ip, services|
-            services.delete_if { |service| service.split('.').first == service_key }
-          end
-
-          # Add running services to localhost
-          if new_ip == '127.0.0.1' && running_services.include?(new_service)
-            hosts_hash['127.0.0.1'] << "#{new_service}.service"
-            next
-          end
-          hosts_hash[manager_registration_ip] << "#{new_service}.service.#{node['redborder']['cdomain']}"
-        end
-      end
-
-      # Prepare the lines for the hosts file
-      hosts_entries = []
-      hosts_hash.each do |ip, services|
-        format_entry = format('%-18s%s', ip, services.join(' '))
-        hosts_entries << format_entry unless services.empty?
-      end
-      hosts_entries
-    end
+    # Names of the manager services the gateway uses, served by nginx in every
+    # manager: chef (erchef), s3 (attachments), http2k (events), redborder-hub
+    # (satellite) and rb-reputation (reputation cache)
+    NGINX_SERVICES = %w(erchef s3 http2k webui redborder-hub rb-reputation).freeze
 
     def manager_to_ip(str)
-      ipv4_regex = /\A(\d{1,3}\.){3}\d{1,3}\z/
-      ipv6_regex = /\A(?:[A-Fa-f0-9]{1,4}:){7}[A-Fa-f0-9]{1,4}\z/
-      dns_regex  = /\A[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+\z/
-
-      return str if str.match?(ipv4_regex) || str.match?(ipv6_regex)
-      return Resolv.getaddress(str).to_s if str.match?(dns_regex)
+      return str if str.match?(IPV4_REGEX) || str.match?(IPV6_REGEX)
+      return Resolv.getaddress(str).to_s if str.match?(DNS_REGEX)
 
       nil
+    rescue Resolv::ResolvError
+      nil
+    end
+
+    # Address of the manager the gateway is registered to: webui_host in manager
+    # mode, cloud_address in proxy mode (rb_setup_wizard, /etc/redborder/rb_init_conf.yml)
+    def manager_registration_ip
+      return node['redborder']['resolve_host'] if node.dig('redborder', 'resolve_host')
+
+      init_conf = begin
+                    YAML.safe_load(::File.read('/etc/redborder/rb_init_conf.yml')) || {}
+                  rescue StandardError
+                    {}
+                  end
+      address = node.dig('redborder', 'manager_registration_ip') || init_conf['webui_host'] || init_conf['cloud_address']
+      return if address.nil? || address.to_s.empty?
+
+      ip = manager_to_ip(address.to_s)
+      node.normal['redborder']['resolve_host'] = ip if ip
+      ip
+    end
+
+    def manager_nodes
+      nodes = Hash.new { |h, k| h[k] = [] }
+      search(:node, 'is_manager:true', filter_result: { 'ip' => ['ipaddress'], 'name' => ['name'] }) do |result|
+        nodes[result['ip']] << "#{result['name']}.node" if result['ip'] && result['name']
+      end
+      nodes
+    rescue StandardError => e
+      Chef::Log.warn("Cannot search the manager nodes for /etc/hosts: #{e.message}")
+      {}
+    end
+
+    # Map of ip => names for the hosts template: the local services in
+    # 127.0.0.1, the manager nodes (<name>.node), and the manager services
+    # through the registration manager. Not through the virtual ip of nginx
+    # (ipvirtual-external-nginx): keepalived balances it with IPVS in every
+    # manager, and a client that each manager persists to the other one loops
+    # between them.
+    def update_hosts_file
+      hosts = Hash.new { |h, k| h[k] = [] }
+      local_services = (node.dig('redborder', 'systemdservices') || {}).values.flatten.map { |s| "#{s}.service" }
+      hosts['127.0.0.1'] = %w(localhost localhost.localdomain localhost4 localhost4.localdomain4) + local_services
+      hosts['::1'] = %w(localhost localhost.localdomain localhost6 localhost6.localdomain6)
+
+      manager_ip = manager_registration_ip
+      return hosts if manager_ip.nil?
+
+      cdomain = node['redborder']['cdomain']
+      manager_nodes.each { |ip, names| hosts[ip].concat(names) }
+
+      # rb-register adds <node>.node to the manager line: keep it, as rb-ips does
+      hosts[manager_ip] << "#{node.name}.node"
+      hosts[manager_ip] << cdomain
+      hosts[manager_ip].concat(["data.#{cdomain}", "rbookshelf.s3.#{cdomain}", 'erchef.service', 's3.service', 'webui.service'])
+
+      NGINX_SERVICES.each do |service|
+        hosts[manager_ip].concat(["#{service}.#{cdomain}", "#{service}.service.#{cdomain}"])
+      end
+
+      hosts.transform_values(&:uniq)
     end
   end
 end
