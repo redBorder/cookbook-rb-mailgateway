@@ -1,6 +1,13 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.3.2
+
+  - Miguel Negrón
+    - [22332fe] Merge pull request #9 from redBorder/feature/sbom
+  - manegron
+    - [22332fe] Generate the SBOM and the vulnerability report of each release
+
 ## 1.3.1
 
   - Miguel Negrón
