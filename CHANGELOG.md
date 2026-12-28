@@ -1,6 +1,13 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.3.1
+
+  - Miguel Negrón
+    - [ebf3272] Merge pull request #8 from redBorder/bugfix/redis_noeviction
+  - manegron
+    - [4e08a68] Do not let redis evict the quarantine records
+
 ## 1.3.0
 
   - Miguel Negrón
