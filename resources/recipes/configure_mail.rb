@@ -153,13 +153,17 @@ end
 
 # Redis: the local reputation cache and the quarantine list. The memory limit
 # goes in a drop-in, so the redis.conf of the package is not changed.
+# noeviction: the quarantine records (db 3) have no TTL, and evicting one left
+# its mail in the spool, out of the list and of the daily timeout. volatile-lru
+# would be the same (the cache keys have no TTL either): when redis is full the
+# writes fail (the sync of the cache logs it) instead of deleting records.
 redis_memory_kb = node['redborder']['memory_services']['redis']['memory'].to_i
 redis_memory_kb = 262_144 if redis_memory_kb <= 0
 
 { 'postfix' => "[Service]\nRestart=on-failure\nRestartSec=5\n",
   'redis' => "[Service]\nRestart=on-failure\nRestartSec=5\nExecStart=\n" \
              'ExecStart=/usr/bin/redis-server /etc/redis/redis.conf --daemonize no --supervised systemd ' \
-             "--maxmemory #{redis_memory_kb}kb --maxmemory-policy allkeys-lru\n" }.each do |svc, content|
+             "--maxmemory #{redis_memory_kb}kb --maxmemory-policy noeviction\n" }.each do |svc, content|
   directory "/etc/systemd/system/#{svc}.service.d"
 
   file "/etc/systemd/system/#{svc}.service.d/20-rb-mailgateway.conf" do
