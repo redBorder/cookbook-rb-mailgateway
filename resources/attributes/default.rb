@@ -8,6 +8,10 @@ default['redborder']['locations'] = %w(namespace namespace_uuid organization org
 default['redborder']['repo'] = {}
 default['redborder']['repo']['version'] = nil
 
+# The gateway reaches the manager only through nginx (http2k, erchef, s3...), never
+# Kafka: as a cloud sensor, redborder-monitor and snmptrapd send through http2k
+default['redborder']['cloud'] = true
+
 # default['redborder']['mailgateway']['insecure'] = true
 
 # chef-client
@@ -28,6 +32,7 @@ default['redborder']['zookeeper']['port'] = 2181
 default['redborder']['memory_services'] = {}
 default['redborder']['memory_services']['chef-server'] = { 'count': 10, 'memory': 0 }
 default['redborder']['memory_services']['redborder-monitor'] = { 'count': 5, 'memory': 0, 'max_limit': 500000 }
+default['redborder']['memory_services']['snmp'] = { 'count': 5, 'memory': 0, 'max_limit': 10000 }
 
 default['redborder']['memory_services']['redis'] = { 'count': 5, 'memory': 0, 'max_limit': 1048576 }
 default['redborder']['memory_services']['redborder-satellite'] = { 'count': 5, 'memory': 0 }
@@ -36,6 +41,8 @@ default['redborder']['services'] = {}
 default['redborder']['services']['chef-client'] = true
 default['redborder']['services']['firewall'] = true
 default['redborder']['services']['redborder-monitor'] = true
+# snmpd: the SNMP monitors of redborder-monitor read the gateway itself (127.0.0.1)
+default['redborder']['services']['snmp'] = true
 default['redborder']['services']['postfix'] = true
 default['redborder']['services']['redis'] = true
 default['redborder']['services']['redborder-satellite'] = true
@@ -43,6 +50,7 @@ default['redborder']['services']['redborder-satellite'] = true
 default['redborder']['systemdservices']['chef-client'] = ['chef-client']
 default['redborder']['systemdservices']['firewall'] = ['firewalld']
 default['redborder']['systemdservices']['redborder-monitor'] = ['redborder-monitor']
+default['redborder']['systemdservices']['snmp'] = ['snmpd']
 default['redborder']['systemdservices']['postfix'] = ['postfix']
 default['redborder']['systemdservices']['redis'] = ['redis']
 default['redborder']['systemdservices']['redborder-satellite'] = ['redborder-satellite']
