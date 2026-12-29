@@ -1,6 +1,13 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.3.3
+
+  - Miguel Negrón
+    - [5738384] Merge pull request #10 from redBorder/bugfix/#27943_monitor_http2k_snmpd
+  - manegron
+    - [4fb208a] Send redborder-monitor through http2k and configure snmpd on the gateway
+
 ## 1.3.2
 
   - Miguel Negrón

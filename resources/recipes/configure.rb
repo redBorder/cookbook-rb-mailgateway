@@ -38,6 +38,19 @@ rbmonitor_config 'Configure redborder-monitor' do
   end
 end
 
+snmp_config 'Configure snmp' do
+  hostname node['hostname']
+  cdomain node['redborder']['cdomain']
+  sensor_uuid node['redborder']['sensor_uuid']
+  cloud true
+  trap_sink node['ipaddress']
+  if mailgateway_services['snmp']
+    action :add
+  else
+    action :remove
+  end
+end
+
 rbcgroup_config 'Configure cgroups' do
   action :add
 end
