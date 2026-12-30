@@ -1,6 +1,13 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.4.1
+
+  - Miguel Negrón
+    - [7402f66] Merge pull request #12 from redBorder/improvement/#27985_pin_ci_tools
+  - manegron
+    - [068beb4] Pin the CI tools and restrict the workflow token
+
 ## 1.4.0
 
   - Miguel Negrón
