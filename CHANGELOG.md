@@ -1,6 +1,13 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.4.0
+
+  - Miguel Negrón
+    - [b8e940d] Merge pull request #11 from redBorder/improvement/#27955_sudoers_monitor
+  - manegron
+    - [6abca1a] Remove the sudoers entries of redborder-monitor
+
 ## 1.3.3
 
   - Miguel Negrón
