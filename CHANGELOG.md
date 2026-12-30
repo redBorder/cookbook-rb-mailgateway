@@ -1,6 +1,13 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.4.2
+
+  - Miguel Negrón
+    - [5d4b66f] Merge pull request #16 from redBorder/improvement/#28023_actions_node24
+  - manegron
+    - [58d8c2d] Update the pinned actions to their Node 24 versions
+
 ## 1.4.1
 
   - Miguel Negrón
