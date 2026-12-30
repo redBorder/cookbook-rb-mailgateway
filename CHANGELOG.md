@@ -1,6 +1,13 @@
 cookbook-rb-mailgateway CHANGELOG
 ===============
 
+## 1.4.3
+
+  - Miguel Negrón
+    - [15d2580] Merge pull request #17 from redBorder/improvement/#28026_cookbook_sbom_deps
+  - manegron
+    - [e6b5a95] Add the cookbook dependencies and the installed packages to the SBOM
+
 ## 1.4.2
 
   - Miguel Negrón
